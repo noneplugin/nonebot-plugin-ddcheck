@@ -14,6 +14,8 @@ from nonebot_plugin_alconna import Alconna, Args, CommandMeta, UniMessage, on_al
 
 from .config import Config
 from .data_source import (
+    BilibiliPrivateFollowingsError,
+    get_attention_uids,
     get_medal_list,
     get_uid_by_name,
     get_user_info,
@@ -49,20 +51,28 @@ ddcheck = on_alconna(
 
 @ddcheck.handle()
 async def _(matcher: Matcher, name: str):
-    if name.isdigit():
-        uid = int(name)
+    query = name.strip()
+    if query.upper().startswith(("UID:", "UID：")):
+        query = query[4:].strip()
+
+    if query.isdigit():
+        uid = int(query)
     else:
         try:
-            uid = await get_uid_by_name(name)
+            uid = await get_uid_by_name(query)
         except Exception:
             logger.warning(traceback.format_exc())
             await matcher.finish("获取用户信息失败，请检查名称或使用uid查询")
 
         if not uid:
-            await matcher.finish(f"未找到名为 {name} 的用户")
+            await matcher.finish(f"未找到名为 {query} 的用户")
 
     try:
         user_info = await get_user_info(uid)
+        attentions = await get_attention_uids(uid)
+        user_info["attentions"] = attentions
+    except BilibiliPrivateFollowingsError:
+        await matcher.finish("该用户已将关注列表设为不可见，无法查询成分")
     except Exception:
         logger.warning(traceback.format_exc())
         await matcher.finish("获取用户信息失败，请检查名称或稍后再试")

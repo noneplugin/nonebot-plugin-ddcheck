@@ -69,6 +69,13 @@
         margin-top: 5px;
         font-weight: bold;
       }
+      .notice {
+        margin-top: 5px;
+        max-width: 300px;
+        color: #c0392b;
+        font-size: small;
+        text-align: center;
+      }
       .list {
         margin-top: 10px;
         margin-right: 10px;
@@ -157,6 +164,9 @@
             <div class="follows"><b>关注：</b>{{ info['follows'] }}</div>
           </div>
           <div class="data-bar">{{ info['percent'] }}</div>
+          {% if info['partial_followings'] %}
+          <div class="notice">注意：B站仅公开 {{ info['followings_fetched'] }}/{{ info['follows'] }} 个关注，成分结果可能不完整</div>
+          {% endif %}
         </div>
       </div>
       <div class="list">
