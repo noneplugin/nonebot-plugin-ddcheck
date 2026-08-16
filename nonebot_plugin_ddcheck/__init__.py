@@ -51,17 +51,21 @@ ddcheck = on_alconna(
 
 @ddcheck.handle()
 async def _(matcher: Matcher, name: str):
-    if name.isdigit():
-        uid = int(name)
+    query = name.strip()
+    if query.upper().startswith(("UID:", "UID：")):
+        query = query[4:].strip()
+
+    if query.isdigit():
+        uid = int(query)
     else:
         try:
-            uid = await get_uid_by_name(name)
+            uid = await get_uid_by_name(query)
         except Exception:
             logger.warning(traceback.format_exc())
             await matcher.finish("获取用户信息失败，请检查名称或使用uid查询")
 
         if not uid:
-            await matcher.finish(f"未找到名为 {name} 的用户")
+            await matcher.finish(f"未找到名为 {query} 的用户")
 
     try:
         user_info = await get_user_info(uid)
